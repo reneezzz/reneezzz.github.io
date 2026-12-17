@@ -1,0 +1,123 @@
+// Coordinates are on the milk surface, centered on the cup.
+export const menu = [
+  ['merry','MERRY','heart'],
+  ['power-play','Choreographing Power Play','tulip'],
+  ['position','The Position More Than the Speaker','swan'],
+  ['prototypes','The Flexible Role of Prototypes','rosetta'],
+  ['bloomingpath','BloomingPath','flower'],
+  ['authenticity','Navigating Authenticity','butterfly'],
+  ['locus','Locus','sun']
+];
+const TAU = Math.PI*2;
+const clamp = x => Math.min(1,Math.max(0,x));
+export function surface(size) {
+  const el=document.createElement('canvas');
+  el.width=el.height=size;
+  return el;
+}
+const base=surface(768), ctx=base.getContext('2d');
+let seed=293;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const pixels=ctx.createImageData(768,768);
+for(let i=0;i<768*768;i++){
+  const x=(i%768-384)/384,y=(Math.floor(i/768)-384)/384;
+  const r=Math.hypot(x,y),a=Math.atan2(y,x);
+  const bend=r+.025*Math.sin(5*a+8*r)+.016*Math.sin(3*a-12*r);
+  const v=12*Math.sin(27*bend+a*3)+6*Math.sin(93*bend+a*4)+3*Math.cos(233*bend+a*7)
+    +18*(rand()-.5)-15*x-6*y-64*clamp((r-.91)*13)+25*Math.exp(-((r-.87)**2)/.003);
+  pixels.data.set([172+v,93+v*.94,44+v*.70,255],4*i)
+}
+ctx.putImageData(pixels,0,0);
+for(let i=0;i<8500;i++){
+  const a=rand()*TAU,r=380*(1-rand()**4),x=384+r*Math.cos(a),y=384+r*Math.sin(a),s=.4+rand()**5*2.5;
+  ctx.beginPath();ctx.arc(x,y,s,0,TAU);
+  ctx.fillStyle=rand()>.6?'#60270040':'#ffe7b339';ctx.fill();
+}
+export const coffee=surface(768);
+const c=coffee.getContext('2d');
+const milk='#fff6df', foam='#fae3ba', caramel='#c9874b';
+function draw(d,col=milk){c.fillStyle=col;c.fill(new Path2D(d))}
+function at(x,y,angle,w,h,fn){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(w,h);fn();c.restore();
+}
+function dot(x,y,r,col=milk){
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();
+}
+const heart='M0 -38 C-18 -84 -99 -56 -56 5 C-39 29 -12 43 0 64 C13 44 43 29 58 2 C96 -57 18 -82 0 -38Z';
+const petal='M0 0 C-6 -12 -31 -47 -11 -63 Q0 -72 11 -63 C31 -47 6 -12 0 0';
+function layers(path,n=3){
+  for(let j=0;j<n;j++){
+    const s=1-j*.095;
+    at(0,0,0,s,s,()=>draw(path,[foam,caramel,milk][j%3]))
+  }
+}
+function motif(kind,t){
+  const part=(i,n)=>Math.sqrt(clamp((t*n-i)*.78));
+  const fan=(count,fn)=>{for(let i=0;i<count;i++)fn(i,part(i,count))};
+  switch(kind){
+    case 'heart':
+      at(0,-2,-.08,1,1,()=>layers(heart,6));
+      break;
+    case 'tulip':
+      fan(4,(i,s)=>{
+        const w=(1-i*.18)*s;
+        at(0,23-i*21,0,w,.58*w,()=>layers(heart))
+      });
+      break;
+    case 'rosetta':
+    case 'swan':
+      at(kind==='swan'?-21:0,kind==='swan'?16:0,kind==='swan'?-.57:0,kind==='swan'?.68:1,kind==='swan'?.66:1,()=>{
+        fan(9,(i,s)=>{
+          for(const dir of [-1,1]){
+            at(0,58-i*12,0,dir*(1-i*.08)*s,s*(1-i*.063),()=>{
+              draw('M0 0 Q-4 -10 20 -17 Q62 -28 58 -57 C77 -9 22 -18 0 0',milk)
+            })
+          }
+        });
+        at(0,-52,0,.21,.22,()=>draw(heart))
+      });
+      if(kind==='swan'){
+        draw('M-51 29 C-3 62 34 34 27 4 C21 -20 2 -49 27 -59 C44 -69 60 -54 72 -49 Q59 -48 49 -42 C32 -34 35 -58 24 -47 C11 -29 72 10 40 42 Q11 75 -51 29');
+        dot(44,-52,2.2,caramel)
+      }
+      break;
+    case 'flower':
+      fan(8,(i,s)=>at(0,0,TAU*i/8,s,s,()=>layers(petal)));
+      dot(0,0,15,caramel);dot(0,0,11);
+      break;
+    case 'butterfly':
+      for(const dir of [-1,1]){
+        at(0,3,0,dir,1,()=>{
+          layers('M0 5 C100 18 84 -110 10 -26 Q3 -17 0 5',6);
+          layers('M0 6 C103 -6 24 111 0 6');
+          draw('M1 -8 Q0 -37 20 -47 Q4 -35 1 -8');
+          dot(20,-47,2)
+        })
+      }
+      at(0,8,0,.22,.4,()=>draw(petal));
+      break;
+    case 'sun':
+      fan(14,(i,s)=>at(0,0,TAU*i/14,.48*s,s,()=>draw('M0 -28 Q-18 -44 0 -72 Q22 -48 0 -28')));
+      for(const [r,col] of [[28,milk],[25,caramel],[21,milk]])dot(0,0,r,col)
+  }
+  if(['rosetta','heart','tulip'].includes(kind)){
+    at(0,-28,0,1,clamp((t-.68)/.32),()=>draw('M-2 0 Q-6 64 0 77 L1 104 Q5 67 2 0'))
+  }
+}
+export function paint(kind,t){
+  c.drawImage(base,0,0);
+  if(t<=0)return;
+  c.save();c.translate(384,384);c.scale(3.84,3.84);
+  const grow=Math.sqrt(clamp(t*1.24)),wave=Math.sin(t*Math.PI);
+  c.translate(5*wave*Math.sin(t*36),-14*wave);
+  c.scale(grow,grow);
+  for(let i=0;i<6;i++){
+    c.beginPath();
+    c.arc(0,0,70+i*3+wave*2,i*1.2+t,i*1.2+t+4.9);
+    c.strokeStyle=['#ffde9e99','#8f4c1780','#ffe3b3b0'][i%3];c.lineWidth=1.8-i*.22;c.stroke()
+  }
+  motif(kind,t);
+  c.restore();
+  const grain=c.createPattern(base,'no-repeat');
+  c.globalAlpha=.07;c.fillStyle=grain;c.fillRect(0,0,768,768);c.globalAlpha=1;
+}
