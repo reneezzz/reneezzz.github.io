@@ -4,7 +4,7 @@ export const menu = [
   ['power-play','Choreographing Power Play','tulip'],
   ['position','The Position More Than the Speaker','swan'],
   ['prototypes','The Flexible Role of Prototypes','rosetta'],
-  ['bloomingpath','BloomingPath','flower'],
+  ['bloomingpath','BloomingPath','sunflower'],
   ['authenticity','Navigating Authenticity','butterfly'],
   ['locus','Locus','sun']
 ];
@@ -44,10 +44,32 @@ function dot(x,y,r,col=milk){
   c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();
 }
 const heart='M0 -38 C-18 -84 -99 -56 -56 5 C-39 29 -12 43 0 64 C13 44 43 29 58 2 C96 -57 18 -82 0 -38Z';
-const petal='M0 0 C-6 -12 -31 -47 -11 -63 Q0 -72 11 -63 C31 -47 6 -12 0 0';
+function sunflower(t){
+  // A double whorl of tapered petals around a spiral of coffee seeds.
+  for(let tier=0;tier<2;tier++){
+    for(let i=0;i<16;i++){
+      const angle=TAU*(i+tier*.5)/16+.06*Math.sin(i*17);
+      const length=(tier?.89:1)*(.98+.046*Math.sin(23*i+4*tier));
+      const progress=step(.04+.32*i/16+tier*.11,.65+.21*i/16+tier*.05,t);
+      at(0,0,angle,1,length,()=>{
+        at(0,-19,0,Math.sqrt(progress),progress,()=>{
+          draw('M-2 7 Q-11 -7 -9 -21 C-8 -37 -3 -42 2 -56 Q4 -48 9 -34 C15 -13 7 0 -2 7',tier?milk:'#efcb94');
+          draw('M0 0 Q-5 -19 2 -45 Q-1 -19 3 -8Z',tier?'#e3ba80':'#ca8744')
+        })
+      })
+    }
+  }
+  const center=step(0,.55,t);
+  dot(0,0,25*center,foam);dot(0,0,22.7*center,'#99501f');
+  for(let i=0;i<115;i++){
+    const a=i*2.39996,r=Math.sqrt(i)*1.92;
+    dot(Math.sin(a)*r*center,Math.cos(a)*r*center,(.72+.48*Math.sin(i*.76)**2)*center,i%4===1?milk:'#e6ae64')
+  }
+}
+function step(a,b,x){const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
 function layers(path,n=3){
   for(let j=0;j<n;j++){
-    const s=1-j*.095;
+    const s=1-j*.086+.013*Math.sin(j*2.8);
     at(0,0,0,s,s,()=>draw(path,[foam,caramel,milk][j%3]))
   }
 }
@@ -81,9 +103,8 @@ function motif(kind,t){
         dot(44,-52,2.2,caramel)
       }
       break;
-    case 'flower':
-      fan(8,(i,s)=>at(0,0,TAU*i/8,s,s,()=>layers(petal)));
-      dot(0,0,15,caramel);dot(0,0,11);
+    case 'sunflower':
+      sunflower(t);
       break;
     case 'butterfly':
       for(const dir of [-1,1]){
@@ -94,7 +115,7 @@ function motif(kind,t){
           dot(20,-47,2)
         })
       }
-      at(0,8,0,.22,.4,()=>draw(petal));
+      at(0,8,0,.22,.4,()=>draw('M0 0 C-6 -12 -31 -47 -11 -63 Q0 -72 11 -63 C31 -47 6 -12 0 0'));
       break;
     case 'sun':
       fan(14,(i,s)=>at(0,0,TAU*i/14,.48*s,s,()=>draw('M0 -28 Q-18 -44 0 -72 Q22 -48 0 -28')));
@@ -111,13 +132,16 @@ export function paint(kind,t){
   const grow=Math.sqrt(clamp(t*1.24)),wave=Math.sin(t*Math.PI);
   c.translate(5*wave*Math.sin(t*36),-14*wave);
   c.scale(grow,grow);
-  for(let i=0;i<6;i++){
+  // Uneven crema folds diffuse outward from the foam.
+  for(let i=0;i<8;i++){
     c.beginPath();
-    c.arc(0,0,70+i*3+wave*2,i*1.2+t,i*1.2+t+4.9);
-    c.strokeStyle=['#ffde9e99','#8f4c1780','#ffe3b3b0'][i%3];c.lineWidth=1.8-i*.22;c.stroke()
+    for(let j=0;j<=140;j++){
+      const a=i*2.4+t+j*.038;
+      const r=68+2.48*i+3*Math.sin(2*a+wave)+2*Math.sin(5*a+i*.18)+wave*3;
+      c.lineTo(Math.cos(a)*r,Math.sin(a)*r)
+    }
+    c.strokeStyle=['#ffe2ac64','#a5602652','#f9db9d7b'][i%3];c.lineWidth=2.3-i*.19;c.stroke()
   }
   motif(kind,t);
   c.restore();
-  const grain=c.createPattern(base,'no-repeat');
-  c.globalAlpha=.07;c.fillStyle=grain;c.fillRect(0,0,768,768);c.globalAlpha=1;
 }

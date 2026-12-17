@@ -1,6 +1,8 @@
 import {menu,paint,coffee} from './art.js';
 import {createScene} from './scene.js';
-const cup=document.querySelector('.cup'),canvas=cup.querySelector('canvas');
+import {ceramicType} from './porcelain.js';
+const cup=document.querySelector('.cup');
+let canvas=cup.querySelector('canvas');
 const again=document.querySelector('#again'),choice=document.querySelector('#choice');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let bag=[],current,render,animation;
@@ -23,6 +25,12 @@ function pour(){
       [bag[i],bag[j]]=[bag[j],bag[i]]
     }
     if(bag.at(-1)===current)bag.reverse();
+    // A shared project link can choose the first pour only.
+    if(!current){
+      const id=new URLSearchParams(location.search).get('project');
+      const index=bag.findIndex(item=>item[0]===id);
+      if(index>=0)bag.push(...bag.splice(index,1))
+    }
   }
   current=bag.pop();
   const [id,title,shape]=current;
@@ -32,9 +40,9 @@ function pour(){
   cup.setAttribute('aria-label',shape+' latte art. View '+title);
   const start=performance.now();
   function frame(now){
-    const t=reduced.matches?4.2:Math.max(0,(now-start)/1000);
+    const t=reduced.matches?4.3:Math.max(0,(now-start)/1000);
     render(shape,t);
-    if(t<4.14){animation=requestAnimationFrame(frame);return}
+    if(t<4.24){animation=requestAnimationFrame(frame);return}
     choice.textContent=title+' ↘';
     document.querySelector('.bar').classList.remove('busy');
     again.disabled=false;
@@ -43,8 +51,16 @@ function pour(){
   cancelAnimationFrame(animation);animation=requestAnimationFrame(frame)
 }
 async function init(){
+  ceramicType();
   await document.fonts.load('500 36px Caveat').catch(()=>{});
-  try{render=createScene(canvas)}catch(err){console.warn(err);render=drawFlat}
+  try{render=createScene(canvas)}
+  catch(err){
+    console.warn(err);
+    const replacement=canvas.cloneNode(false);
+    replacement.removeAttribute('style');
+    canvas.replaceWith(replacement);
+    canvas=replacement;render=drawFlat
+  }
   again.addEventListener('click',pour);
   pour();
 }
