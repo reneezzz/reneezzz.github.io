@@ -8,9 +8,9 @@
   <link rel="preload" href="urbanist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="renee-cup.png" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=glaze1">
+  <link rel="stylesheet" href="style.css?v=crema2">
   <link rel="icon" href="cup.svg">
-  <script src="latte.js?v=glaze1" defer></script>
+  <script src="latte.js?v=crema2" defer></script>
 </head>
 <body>
   <svg class="glaze-light" width="0" height="0" aria-hidden="true" focusable="false">
@@ -40,15 +40,18 @@
         <h1 id="name">Renee Ziqi Zhu</h1>
         <p>I’m a Ph.D. student at Indiana University Bloomington. I study <strong>human–AI relationships</strong>, especially how people shape companionship and intimacy with AI.</p>
         <div class="actions">
-          <a class="primary" href="#research"><canvas width="416" height="112" aria-hidden="true"></canvas>Explore research <span aria-hidden="true">↓</span></a>
+          <a class="primary espresso" href="#research"><canvas width="416" height="112" aria-hidden="true"></canvas>Explore research <span aria-hidden="true">↓</span></a>
           <a href="https://scholar.google.com/citations?user=ERGEsiQAAAAJ">Google Scholar <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="bar">
+      <div class="bar busy">
         <a class="cup" href="#research" aria-label="Explore research"><canvas aria-hidden="true"></canvas></a>
+        <button hidden type="button" id="again" class="espresso">
+          <canvas width="268" height="88" aria-hidden="true"></canvas>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10A9 9 0 1 0 20 17"/></svg>Pour again
+        </button>
         <div class="caption">
           <a id="choice" aria-live="polite" href="#research">Research projects</a>
-          <button hidden type="button" id="again"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M21 10A9 9 0 1 0 20 17"/></svg>Pour again</button>
         </div>
       </div>
     </div>

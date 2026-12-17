@@ -35,7 +35,9 @@ function pour(){
   }
   current=bag.pop();
   const [id,title,shape]=current;
+  const keyboardReplay=again.matches(':focus-visible');
   document.querySelector('.bar').classList.add('busy');
+  again.hidden=true;
   again.disabled=true;
   cup.href=choice.href='#'+id;
   cup.setAttribute('aria-label',shape+' latte art. View '+title);
@@ -47,7 +49,8 @@ function pour(){
     choice.textContent=title+' ↘';
     document.querySelector('.bar').classList.remove('busy');
     again.disabled=false;
-    again.hidden=false
+    again.hidden=false;
+    if(keyboardReplay&&document.activeElement===document.body)again.focus({preventScroll:true})
   }
   cancelAnimationFrame(animation);animation=requestAnimationFrame(frame)
 }
@@ -64,4 +67,4 @@ async function init(){
   pour();
 }
 init();
-espressoButton(document.querySelector('.actions .primary'),reduced);
+for(const button of document.querySelectorAll('.espresso'))espressoButton(button,reduced);

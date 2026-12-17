@@ -34,20 +34,36 @@ function outline(){
 
 // A bent ribbon of stainless steel with softly rounded edges.
 function grip(){
-  const path=new T.CatmullRomCurve3([[.53,.655],[.82,.645],[.939,.617],[.987,.533],
-    [1.013,.28],[1.035,-.13],[1.03,-.405],[.972,-.464],[.635,-.472]].map(([x,y])=>new T.Vector3(x,y,0)));
+  const path=new T.CatmullRomCurve3([[.54,.55],[.75,.54],[.84,.513],[.874,.45],
+    [.895,.25],[.917,-.14],[.918,-.283],[.88,-.346],[.63,-.37]].map(([x,y])=>new T.Vector3(x,y,0)));
   const band=new T.Shape();
-  const w=.025,d=.107,r=.012;
+  // Along this planar sweep the first axis is the depth of the strip.
+  // Only its thin edge faces the viewer in profile.
+  const w=.068,d=.009,r=.005;
   band.moveTo(-w,-d+r);band.quadraticCurveTo(-w,-d,-w+r,-d);band.lineTo(w-r,-d);
   band.quadraticCurveTo(w,-d,w,-d+r);band.lineTo(w,d-r);band.quadraticCurveTo(w,d,w-r,d);
   band.lineTo(-w+r,d);band.quadraticCurveTo(-w,d,-w,d-r);band.closePath();
   return new T.ExtrudeGeometry(band,{steps:88,curveSegments:5,bevelEnabled:false,extrudePath:path})
+}
+
+// A small script R cut into the curved wall, readable at the pouring angle.
+function makersMark(){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#000';c.fillRect(0,0,256,256);
+  c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';c.lineWidth=13;
+  c.stroke(new Path2D('M55 99 C61 46 213 14 200 85 C193 120 144 135 104 130 M126 68 Q100 147 66 209 M104 130 C146 133 143 223 211 195'));
+  const texture=new T.CanvasTexture(canvas);
+  texture.anisotropy=4;
+  return texture
 }
 export function milkJug(scene){
   const group=new T.Group();scene.add(group);
   // A wide softbox running down the brushed surface, with no hard
   // changes of slope along the tapered wall.
   const steel=new T.ShaderMaterial({
+    uniforms:{mark:{value:makersMark()}},
     side:T.DoubleSide,
     vertexShader:`
       varying vec3 n;
@@ -60,6 +76,7 @@ export function milkJug(scene){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
+      uniform sampler2D mark;
       varying vec3 n;
       varying vec3 local;
       varying vec3 vn;
@@ -79,11 +96,21 @@ export function milkJug(scene){
         if(dot(local.xz,N.xz)<0.) col=col*.63+vec3(.05,.033,.028);
         col=mix(col,vec3(.8,.795,.79)+.17*V.y,smoothstep(.3,.97,abs(N.y)));
         col+=.20*light(h-.786,.009)+.06*light(h+.76,.024);
+        col*=.925;
+        // Etching breaks up the polished reflection. Light catches only
+        // the bottom edge of each recessed stroke.
+        vec2 uv=vec2(-h-.31,atan(local.x,local.z)*.65+.25)/.232+.5;
+        if(local.z>.35&&all(lessThan(abs(uv-.5),vec2(.5)))){
+          float cut=texture2D(mark,uv).r;
+          vec2 bevel=vec2(.014,-.023);
+          float glint=texture2D(mark,uv-bevel).r-texture2D(mark,uv+bevel).r;
+          col=col*(1.-.34*cut)+.19*glint;
+        }
         gl_FragColor=vec4(col,1.);
       }`
   });
   const shell=new T.Mesh(outline(),steel);
-  const handle=new T.Mesh(grip(),new T.MeshStandardMaterial({color:0xdee1e5,metalness:.69,roughness:.21,envMapIntensity:1.32}));
+  const handle=new T.Mesh(grip(),new T.MeshStandardMaterial({color:0xc3c7cc,metalness:.74,roughness:.26,envMapIntensity:1.12}));
   group.add(shell,handle);
   for(const m of group.children)m.position.set(lip+tip,-top-lift,0);
   const cream=new T.MeshStandardMaterial({color:0xfff9ea,roughness:.54,envMapIntensity:.45});

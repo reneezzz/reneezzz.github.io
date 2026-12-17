@@ -103,7 +103,7 @@ export function createScene(canvas,image){
     const oscillation=Math.sin(t*Math.PI);
     const path=Math.sin(t*32)*oscillation;
     const x=.04+path*.20+off*(stacked?1.48:.60),z=-.16+.63*t*t;
-    const y=2.37-.65*oscillation+off*headroom-(stacked?.16*(1-oscillation):0);
+    const y=2.37-.69*oscillation+off*headroom-(stacked?.16*(1-oscillation):0);
     group.rotation.z=.52+(1-off)*(.65+.32*oscillation)+.06*t;
     group.rotation.y=-.11;
     group.position.set(x,y,z);
