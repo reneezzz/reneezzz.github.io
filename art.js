@@ -1,9 +1,8 @@
 // Coordinates are on the milk surface, centered on the cup.
 export const menu = [
-  ['merry','MERRY','heart'],
+  ['merry','MERRY','Christmas tree'],
   ['power-play','Choreographing Power Play','tulip'],
   ['position','The Position More Than the Speaker','swan'],
-  ['prototypes','The Flexible Role of Prototypes','rosetta'],
   ['bloomingpath','BloomingPath','sunflower'],
   ['authenticity','Navigating Authenticity','butterfly'],
   ['locus','Locus','sun']
@@ -44,6 +43,34 @@ function dot(x,y,r,col=milk){
   c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();
 }
 const heart='M0 -38 C-18 -84 -99 -56 -56 5 C-39 29 -12 43 0 64 C13 44 43 29 58 2 C96 -57 18 -82 0 -38Z';
+function christmasTree(t){
+  // Pour pairs of boughs from the bottom up. Leave thin seams of coffee
+  // between tiers, then pull the milk down the centre into the trunk.
+  const bough='M-2 -35 C15 -15 31 -9 56 -13 C47 2 17 7 -2 2Z';
+  for(let i=0;i<5;i++){
+    const s=step(.03+i*.126,.34+i*.126,t);
+    const y=48-i*19.5;
+    for(const side of [-1,1]){
+      const width=(1-i*.18)*side*s;
+      at(0,y,.035*Math.cos(i*3),width,(1-.07*i)*s,()=>{
+        draw(bough,'#ab612c');
+        at(0,-3,0,.99,1,()=>draw(bough,foam));
+        draw('M-1 -35 C12 -23 33 -12 53 -15 Q31 -1 -1 -3Z',milk);
+        draw('M0 -16 Q22 -6 43 -12 Q26 -3 0 -10Z','#daa15e');
+        if(i<4){
+          const x=(i+(side===1?1:0))%2?17:32;
+          at(x,x===17?-15:-6,0,1/(1-i*.18),1,()=>dot(0,0,2.9,'#9c501f'))
+        }
+      })
+    }
+  }
+  const star=step(.65,.87,t);
+  at(0,-65,-.05,star,star,()=>draw('M0 -13 L3.8 -4 L13 -3 L5.7 3 L8 12 L0 7 L-8 12 L-5.7 3 L-13 -3 L-3.8 -4Z'));
+  at(0,-53,0,1,step(.72,1,t),()=>draw('M0 0 C-1 54 -5 94 -5 118 Q-1 121 5 118 Q2 81 0 0'));
+  for(const [x,y,r] of [[-41,-37,2.5],[32,-46,1.7],[44,-22,2.7],[-52,-11,1.9],[59,5,1.7],[-62,17,2.4],[27,56,1.9],[-23,59,1.6]]){
+    dot(x,y,r*step(.50,.94,t))
+  }
+}
 function sunflower(t){
   // A double whorl of tapered petals around a spiral of coffee seeds.
   for(let tier=0;tier<2;tier++){
@@ -77,8 +104,8 @@ function motif(kind,t){
   const part=(i,n)=>Math.sqrt(clamp((t*n-i)*.78));
   const fan=(count,fn)=>{for(let i=0;i<count;i++)fn(i,part(i,count))};
   switch(kind){
-    case 'heart':
-      at(0,-2,-.08,1,1,()=>layers(heart,6));
+    case 'Christmas tree':
+      christmasTree(t);
       break;
     case 'tulip':
       fan(4,(i,s)=>{
@@ -86,9 +113,8 @@ function motif(kind,t){
         at(0,23-i*21,0,w,.58*w,()=>layers(heart))
       });
       break;
-    case 'rosetta':
     case 'swan':
-      at(kind==='swan'?-21:0,kind==='swan'?16:0,kind==='swan'?-.57:0,kind==='swan'?.68:1,kind==='swan'?.66:1,()=>{
+      at(-21,16,-.57,.68,.66,()=>{
         fan(9,(i,s)=>{
           for(const dir of [-1,1]){
             at(0,58-i*12,0,dir*(1-i*.08)*s,s*(1-i*.063),()=>{
@@ -98,10 +124,8 @@ function motif(kind,t){
         });
         at(0,-52,0,.21,.22,()=>draw(heart))
       });
-      if(kind==='swan'){
-        draw('M-51 29 C-3 62 34 34 27 4 C21 -20 2 -49 27 -59 C44 -69 60 -54 72 -49 Q59 -48 49 -42 C32 -34 35 -58 24 -47 C11 -29 72 10 40 42 Q11 75 -51 29');
-        dot(44,-52,2.2,caramel)
-      }
+      draw('M-51 29 C-3 62 34 34 27 4 C21 -20 2 -49 27 -59 C44 -69 60 -54 72 -49 Q59 -48 49 -42 C32 -34 35 -58 24 -47 C11 -29 72 10 40 42 Q11 75 -51 29');
+      dot(44,-52,2.2,caramel)
       break;
     case 'sunflower':
       sunflower(t);
@@ -121,7 +145,7 @@ function motif(kind,t){
       fan(14,(i,s)=>at(0,0,TAU*i/14,.48*s,s,()=>draw('M0 -28 Q-18 -44 0 -72 Q22 -48 0 -28')));
       for(const [r,col] of [[28,milk],[25,caramel],[21,milk]])dot(0,0,r,col)
   }
-  if(['rosetta','heart','tulip'].includes(kind)){
+  if(kind==='tulip'){
     at(0,-28,0,1,clamp((t-.68)/.32),()=>draw('M-2 0 Q-6 64 0 77 L1 104 Q5 67 2 0'))
   }
 }
