@@ -1,6 +1,7 @@
 import {menu,paint,coffee} from './art.js';
 import {createScene} from './scene.js';
 import {ceramicType} from './porcelain.js';
+import {espressoButton} from './espresso.js';
 const cup=document.querySelector('.cup');
 let canvas=cup.querySelector('canvas');
 const again=document.querySelector('#again'),choice=document.querySelector('#choice');
@@ -65,3 +66,4 @@ async function init(){
   pour();
 }
 init();
+espressoButton(document.querySelector('.actions .primary'),reduced);
