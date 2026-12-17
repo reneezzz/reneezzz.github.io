@@ -1,6 +1,6 @@
 import {menu,paint,coffee} from './art.js';
 import {createScene} from './scene.js';
-import {ceramicType} from './porcelain.js';
+import {loadPorcelain} from './porcelain.js';
 import {espressoButton} from './espresso.js';
 const cup=document.querySelector('.cup');
 let canvas=cup.querySelector('canvas');
@@ -52,9 +52,7 @@ function pour(){
   cancelAnimationFrame(animation);animation=requestAnimationFrame(frame)
 }
 async function init(){
-  ceramicType();
-  await document.fonts.load('500 36px Caveat').catch(()=>{});
-  try{render=createScene(canvas)}
+  try{render=createScene(canvas,await loadPorcelain())}
   catch(err){
     console.warn(err);
     const replacement=canvas.cloneNode(false);

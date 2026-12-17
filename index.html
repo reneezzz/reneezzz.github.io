@@ -7,11 +7,29 @@
   <title>Renee Ziqi Zhu · Human–AI Relationships</title>
   <link rel="preload" href="urbanist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=espresso1">
+  <link rel="preload" href="renee-cup.png" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=glaze1">
   <link rel="icon" href="cup.svg">
-  <script src="latte.js?v=merry1" defer></script>
+  <script src="latte.js?v=glaze1" defer></script>
 </head>
 <body>
+  <svg class="glaze-light" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="raised-glaze" x="-10%" y="-30%" width="120%" height="170%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.05" result="relief"/>
+        <feSpecularLighting in="relief" surfaceScale="4" specularConstant=".59" specularExponent="26" lighting-color="#fff8ef" result="light">
+          <feDistantLight azimuth="225" elevation="45"/>
+        </feSpecularLighting>
+        <feOffset in="relief" dx="-1" dy="-1.5" result="litFace"/>
+        <feComposite in="SourceAlpha" in2="litFace" operator="out" result="edge"/>
+        <feFlood flood-color="#76402a" flood-opacity=".48"/>
+        <feComposite in2="edge" operator="in" result="shade"/>
+        <feComposite in="shade" in2="SourceGraphic" operator="atop" result="clay"/>
+        <feComposite in="light" in2="SourceAlpha" operator="in"/>
+        <feBlend in2="clay" mode="screen"/>
+      </filter>
+    </defs>
+  </svg>
   <div class="intro" id="home">
     <header>
       <a class="signature" href="#home" aria-label="Renee Ziqi Zhu home"><img alt="" src="cup.svg" width="38" height="38">Renee</a>

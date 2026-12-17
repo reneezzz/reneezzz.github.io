@@ -23,6 +23,7 @@ header nav{gap:clamp(24px,3.4vw,60px);font-size:17px}
 .signature{font:500 34px/1 Caveat,cursive;gap:8px;color:var(--accent);text-shadow:0 1px 0 #fff9f0}
 .hero{display:grid;grid-template-columns:49% 51%;align-items:center;min-height:clamp(605px,78svh,810px);padding-bottom:50px}
 .hello{padding:10px 0 20px}
+.glaze-light{position:absolute;pointer-events:none}
 h1,h2{color:var(--accent)}
 .hello h1{
  font:italic 590 clamp(48px,6.15vw,86px)/1.2 Fraunces,Georgia,serif;
@@ -31,12 +32,13 @@ h1,h2{color:var(--accent)}
 }
 @supports (background-clip:text){
  .hello h1{
-   background:var(--ceramic-grain,none) 0 0/168px 168px repeat,
-     linear-gradient(155deg,#e4a194,#d59388 62%,#ce897f);
+   /* The same uninterrupted patch of glaze below the cup's signature. */
+   background:#daaa98 url(renee-cup.png) 40.5% 53.3% / 330% 1290% no-repeat;
    background-clip:text;color:transparent;
-   filter:drop-shadow(.005em .016em .008em #ac685f)
-          drop-shadow(.019em .03em .016em #8f564ec9)
-          drop-shadow(.027em .047em .055em #6f382f46)
+   filter:url(#raised-glaze)
+          drop-shadow(.005em .013em .009em #915d45c9)
+          drop-shadow(.015em .026em .018em #824a37aa)
+          drop-shadow(.027em .044em .053em #733d295e)
  }
  h2{
    background-image:linear-gradient(180deg,#b46468,#90434f);
